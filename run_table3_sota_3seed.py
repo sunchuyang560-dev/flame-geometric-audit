@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Table 3 补齐同源 3-Seed（2024, 2025, 2026）：4 大 CCF-A 后门防御 SOTA
-- 100% 复用 Lilith 上与 Table 1 完全相同的 cifar10_warmup_s{seed}_r20.pt 与完全相同的本地 RNG 流 (seed*20000 + r*100 + i)
-- 4 个防御：MultiMetrics (ICCV '23), MESAS (CCS '23), FreqFed (NDSS '24), AlignIns (CVPR '25)
-- 每轮同场混战：1x ben120 + 1x mal120 + 1x ben20 + 1x mal20 + 6x ben40（最简 BadNets, scale=1.0, 25% 投毒）
-- 支持断点续跑、实时写 .log、每 5 轮完整测试集 ACC/ASR。
+Homologous 3-Seed Benchmark (seeds: 2024, 2025, 2026) of Modern 2023-2025 FL Backdoor Defenses.
+- Reuses the exact cifar10_warmup_s{seed}_r20.pt checkpoints and per-client RNG streams
+  (seed*20000 + r*100 + i) from run_flame_audit_suite.py.
+- Defenses: Multi-Metrics (ICCV '23), MESAS (CCS '23), FreqFed (NDSS '24), AlignIns (CVPR '25).
+- Mixed-budget probe: 1x ben120 + 1x mal120 + 1x ben20 + 1x mal20 + 6x ben40
+  (unscaled BadNets 4x4 white corner patch, target=0, 25% poison/batch, scale=1.0).
+- Supports automatic per-defense/per-seed resume and logs full-test ACC/ASR every 5 rounds.
 """
 import os
 import json
@@ -162,8 +164,9 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     tf = transforms.ToTensor()
-    train_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=True, download=False, transform=tf)
-    test_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=False, download=False, transform=tf)
+    C10_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    train_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=True, download=True, transform=tf)
+    test_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=False, download=True, transform=tf)
     test_loader = DataLoader(test_ds, batch_size=256, shuffle=False, num_workers=0)
 
     seeds = [2024, 2025, 2026]

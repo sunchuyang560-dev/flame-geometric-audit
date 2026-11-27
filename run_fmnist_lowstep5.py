@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Fashion-MNIST 低步数验证（3 seeds: 2024, 2025, 2026）
-- 复用已有 fmnist_warmup_s{seed}_r10.pt，仅将低步数档位从 20 步降至 5 步（使 ||Δ_mal5|| < ||Δ_ben40||）
-- 验证 Theorem 1 预言：只要更新半径 ||Δ_mal|| 落入良性球壳以内，原版 FLAME_AbsCos 在 Fashion-MNIST 上立刻从 0.4% ASR 翻车为 0% 拒收 + 高 ASR！
+Fashion-MNIST Low-Budget Radius-Reversal Verification (3 seeds: 2024, 2025, 2026).
+- Reuses saved fmnist_warmup_s{seed}_r10.pt checkpoints from run_flame_audit_suite.py.
+- Lowers the low-budget benign and malicious probes from 20 steps to 5 steps (0.5 epoch)
+  so that ||Delta_mal5||_2 < ||Delta_ben40||_2, verifying the radius-reversal prediction.
 """
 import os
 import json

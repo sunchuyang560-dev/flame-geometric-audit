@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-为 FLAME Short Paper 生成 2 张出版级高清矢量图（PDF + PNG），全部数值直接读取自实验落盘 JSON（零硬编码编造）。
+Generate publication-quality vector figures (PDF + PNG) directly from saved JSON summaries.
 """
 import json
 from pathlib import Path
@@ -17,7 +17,7 @@ RES_DIR = ROOT / "results" if (ROOT / "results").exists() else ROOT
 suite = json.loads((RES_DIR / "flame_audit_suite_summary.json").read_text(encoding="utf-8"))
 f5 = json.loads((RES_DIR / "fmnist_lowstep5_3seed_summary.json").read_text(encoding="utf-8"))
 
-# 统一顶会出版样式
+# Publication styling
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
     "font.size": 8.5,
@@ -41,11 +41,11 @@ def mean_std(vals):
 
 
 # =====================================================================
-# Figure 2: 更新半径 ||Δ_i||_2 决定生死 & AbsCos vs DeltaCos 拒收率对比
+# Figure 2: Normalized Update Radii & AbsCos vs. DeltaCos Rejection Rates
 # =====================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.75), dpi=300)
 
-# Panel (a): 相对基准 ben40 的归一化半径 ||Δ_i||_2 / ||Δ_ben40||_2
+# Panel (a): Normalized update radius ||Delta_i||_2 / ||Delta_ben40||_2
 cats = ["ben_low", "mal_low", "ben40", "ben120", "mal120"]
 cat_labels = ["Ben\n(low)", "Mal\n(low)", "Ben\n(40)", "Ben\n(120)", "Mal\n(120)"]
 
@@ -91,7 +91,7 @@ ax1.set_title("(a) Update Radius Governs FLAME Decisions")
 ax1.set_ylim(0, 3.65)
 ax1.legend(loc="upper left", frameon=False, ncol=1, fontsize=7.0)
 
-# Panel (b): CIFAR-10 3-seed AbsCos vs DeltaCos 拒收率对比
+# Panel (b): CIFAR-10 3-seed AbsCos vs. DeltaCos rejection rates
 c10_del = [suite["results"]["cifar10"][s]["FLAME_DeltaCos"] for s in SEEDS]
 keys_c10 = ["ben20", "mal20", "ben40", "ben120", "mal120"]
 rej_abs_m = [mean_std([r["group_rej_pct"][k] for r in c10_abs])[0] for k in keys_c10]
@@ -122,7 +122,7 @@ plt.close(fig)
 
 
 # =====================================================================
-# Figure 3: 3-Seed 闭环 ASR / ACC 演化曲线（CIFAR-10 & Fashion-MNIST）
+# Figure 3: 3-Seed Closed-Loop ASR / ACC Trajectories (CIFAR-10 & Fashion-MNIST)
 # =====================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.55), dpi=300)
 
@@ -143,7 +143,7 @@ ax1.set_ylabel("Percentage (%)")
 ax1.set_title("(a) CIFAR-10 (ResNet-18, 3-Seed Mean ± SD)")
 ax1.set_ylim(0, 105)
 ax1.grid(True, linestyle=":", alpha=0.4)
-ax1.legend(loc="lower right", frameon=True, framealpha=0.88)
+ax1.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.8)
 
 # Panel (b): Fashion-MNIST
 fm20_del = [suite["results"]["fmnist"][s]["FLAME_DeltaCos"] for s in SEEDS]
@@ -156,7 +156,7 @@ ax2.set_ylabel("Percentage (%)")
 ax2.set_title("(b) Fashion-MNIST (LeNet-CNN, 3-Seed Mean ± SD)")
 ax2.set_ylim(-2, 105)
 ax2.grid(True, linestyle=":", alpha=0.4)
-ax2.legend(loc="center right", frameon=True, framealpha=0.88)
+ax2.legend(loc="lower right", bbox_to_anchor=(0.99, 0.08), frameon=True, framealpha=0.92, fontsize=6.6)
 
 plt.tight_layout(pad=0.8)
 fig.savefig(FIG_DIR / "fig3_asr_trajectories.pdf", bbox_inches="tight")

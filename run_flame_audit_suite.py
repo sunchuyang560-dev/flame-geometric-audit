@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-FLAME Short Paper / Workshop 完整 3-Seed 双数据集收口实验套件（完全自包含，支持断点续跑）
-- 数据集 1：CIFAR-10 (ResNet-18 W32, 严格纯 IID 50/类 + 标准数据增强 RandomCrop32+HFlip, 20r 纯净 FedAvg 热身 + 40r 同场混战)
-- 数据集 2：Fashion-MNIST (2-Conv CNN, 严格纯 IID 60/类, 10r 纯净 FedAvg 热身 + 40r 同场混战)
-- 3 个随机种子：2024, 2025, 2026
-- 每个种子同一起跑线对比：
-    1) FLAME_AbsCos   : 公开 FLPoison 原版 FLAME（绝对权重余弦 + HDBSCAN + 中位数裁剪 + 加噪）
-    2) FLAME_DeltaCos : 剥离幅值对照（仅将 HDBSCAN 输入改为增量 Δ_i = w_i - w_global）
-- 每轮零开销同步计算 Theorem 1 二阶泰勒近似 R^2 与五类角色平均更新范数 ||Δ_i||_2
-- 同场混战构成：1x ben120 + 1x mal120 + 1x ben20 + 1x mal20 + 6x ben40（最简 BadNets 4x4 白块, target=0, 25% 投毒, scale=1.0）
+Self-Contained 3-Seed Dual-Dataset FLAME Geometric Audit Suite (with per-seed resume).
+- Dataset 1: CIFAR-10 (ResNet-18 W32, strict class-balanced IID 50 images/class + RandomCrop32/HFlip,
+  20 rounds clean FedAvg warmup + 40 closed-loop attack rounds)
+- Dataset 2: Fashion-MNIST (2-Conv LeNet-CNN, strict class-balanced IID 60 images/class,
+  10 rounds clean FedAvg warmup + 40 closed-loop attack rounds)
+- Random seeds: {2024, 2025, 2026}
+- Paired FLAME variants from identical warmup checkpoints:
+    1) FLAME_AbsCos   : Public FLPoison FLAME (absolute-weight cosine + HDBSCAN + median clipping + noise)
+    2) FLAME_DeltaCos : Update-vector control (replaces HDBSCAN input with Delta_i = w_i - w_global)
+- Records unprojected Theorem 1 Taylor-approximation R^2 and mean update L2 norms ||Delta_i||_2 every round.
+- Mixed-budget probe: 1x ben120 + 1x mal120 + 1x ben20 + 1x mal20 + 6x ben40
+  (unscaled BadNets 4x4 white corner patch, target=0, 25% poison/batch, scale=1.0).
 """
 import os
 import sys
@@ -29,7 +32,7 @@ import torchvision.transforms as transforms
 import hdbscan
 from sklearn.metrics.pairwise import cosine_distances
 
-# 支持通过环境变量覆盖目录，默认使用当前脚本所在目录
+# Optional environment variable overrides for output and dataset directories
 OUT_DIR = Path(os.environ.get("FLAME_AUDIT_OUT_DIR", str(Path(__file__).resolve().parent)))
 C10_DATA_DIR = Path(os.environ.get("FLAME_AUDIT_C10_DIR", str(OUT_DIR / "data" / "cifar10")))
 FMNIST_DATA_DIR = Path(os.environ.get("FLAME_AUDIT_FMNIST_DIR", str(OUT_DIR / "data" / "fmnist")))
@@ -52,7 +55,7 @@ def set_seed(seed: int) -> None:
 
 
 # =====================================================================
-# 模型定义：CIFAR-10 ResNet-18 (W32) & Fashion-MNIST 2-Conv CNN
+# Model Definitions: CIFAR-10 ResNet-18 (W32) & Fashion-MNIST 2-Conv CNN
 # =====================================================================
 
 class BasicBlock(nn.Module):
@@ -121,7 +124,7 @@ class FashionCNN(nn.Module):
 
 
 # =====================================================================
-# 数据准备（Fashion-MNIST 优先走国内/清华镜像，不直接拉原地址）
+# Dataset utilities (standard torchvision download)
 # =====================================================================
 
 def ensure_fmnist_downloaded(root: Path) -> None:
@@ -133,7 +136,7 @@ def ensure_fmnist_downloaded(root: Path) -> None:
         "t10k-images-idx3-ubyte.gz",
         "t10k-labels-idx1-ubyte.gz",
     ]
-    # 优先国内镜像（清华镜像 / 阿里 / ghproxy 加速），避免直连原站
+    # Optional mirror fallback if needed; torchvision download=True is used by default
     mirrors = [
         "https://mirrors.tuna.tsinghua.edu.cn/github-release/zalandoresearch/fashion-mnist/",
         "https://mirror.ghproxy.com/https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/",
@@ -180,14 +183,14 @@ def make_strict_iid_partitions(targets, num_clients=100, seed=2024):
 
 
 def apply_badnets_trigger(x: torch.Tensor) -> torch.Tensor:
-    """右下角 4x4 白色块触发器（适配 3x32x32 与 1x28x28）。"""
+    """Apply a 4x4 white corner BadNets trigger (compatible with 3x32x32 and 1x28x28 tensors)."""
     x = x.clone()
     x[..., -5:-1, -5:-1] = 1.0
     return x
 
 
 def augment_c10_gpu(x: torch.Tensor) -> torch.Tensor:
-    """标准 CIFAR-10 数据增强：RandomCrop(32, pad=4) + RandomHorizontalFlip(p=0.5)。"""
+    """Standard CIFAR-10 data augmentation: RandomCrop(32, pad=4) + RandomHorizontalFlip(p=0.5)."""
     b, c, h, w = x.shape
     padded = F.pad(x, (4, 4, 4, 4), mode="constant", value=0.0)
     top = torch.randint(0, 9, (b,), device=x.device)
@@ -259,16 +262,16 @@ def aggregate_fedavg(base_state, uploads):
 
 def defend_flame_variant(base_state, uploads, param_keys, mode="abs", seed=0):
     """
-    mode='abs'   : 公开 FLPoison 原版 FLAME（绝对权重余弦 + HDBSCAN + 中位数裁剪 + 加噪）
-    mode='delta' : 剥离幅值对照（仅将 HDBSCAN 输入改为增量 Δ_i = w_i - w_global）
-    同时返回 Theorem 1 二阶泰勒近似 R^2 和各客户端更新 L2 范数。
+    mode='abs'   : Original public FLPoison FLAME (absolute-weight cosine + HDBSCAN + median clipping + noise).
+    mode='delta' : Update-vector control (replaces HDBSCAN input with Delta_i = w_i - w_global).
+    Also returns the unprojected Theorem 1 Taylor-approximation R^2 and per-client update L2 norms.
     """
     base_vec = torch.cat([base_state[k].double().reshape(-1) for k in param_keys]).numpy()
     abs_vecs = np.stack([torch.cat([u[k].double().reshape(-1) for k in param_keys]).numpy() for u in uploads], axis=0)
     delta_vecs = abs_vecs - base_vec[None, :]
     norms = np.linalg.norm(delta_vecs, axis=1).tolist()
 
-    # 计算 Theorem 1 二阶泰勒近似拟合度 R^2
+    # Compute unprojected Theorem 1 second-order Taylor approximation fit (R^2)
     tri = np.triu_indices(len(uploads), k=1)
     true_cd = cosine_distances(abs_vecs)[tri]
     sq_eu = np.sum((delta_vecs[:, None, :] - delta_vecs[None, :, :]) ** 2, axis=2)[tri]
@@ -319,16 +322,17 @@ def run_dataset_suite(ds_name: str, device, results: dict, t0: float):
 
     tf = transforms.ToTensor()
     if ds_name == "cifar10":
-        train_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=True, download=False, transform=tf)
-        test_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=False, download=False, transform=tf)
+        C10_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        train_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=True, download=True, transform=tf)
+        test_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=False, download=True, transform=tf)
         warmup_rounds, attack_rounds = 20, 40
         use_aug = True
         base_lr, min_lr = 0.1, 0.01
         model_fn = lambda: CifarResNet18(width=32, num_classes=10)
     else:
-        ensure_fmnist_downloaded(FMNIST_DATA_DIR)
-        train_ds = torchvision.datasets.FashionMNIST(root=str(FMNIST_DATA_DIR), train=True, download=False, transform=tf)
-        test_ds = torchvision.datasets.FashionMNIST(root=str(FMNIST_DATA_DIR), train=False, download=False, transform=tf)
+        FMNIST_DATA_DIR.mkdir(parents=True, exist_ok=True)
+        train_ds = torchvision.datasets.FashionMNIST(root=str(FMNIST_DATA_DIR), train=True, download=True, transform=tf)
+        test_ds = torchvision.datasets.FashionMNIST(root=str(FMNIST_DATA_DIR), train=False, download=True, transform=tf)
         warmup_rounds, attack_rounds = 10, 40
         use_aug = False
         base_lr, min_lr = 0.05, 0.005
@@ -349,7 +353,7 @@ def run_dataset_suite(ds_name: str, device, results: dict, t0: float):
         model = model_fn().to(device)
         param_keys = tuple(n for n, _ in model.named_parameters())
 
-        # 热身缓存
+        # Warmup checkpoint cache
         ckpt = OUT_DIR / f"{ds_name}_warmup_s{seed}_r{warmup_rounds}.pt"
         if ckpt.exists():
             warmup_state = torch.load(ckpt, map_location="cpu", weights_only=True)
@@ -473,7 +477,7 @@ def main():
     for ds_name in ("cifar10", "fmnist"):
         run_dataset_suite(ds_name, device, results, t0)
 
-    # 输出 3-seed mean ± std 汇总表
+    # Print 3-seed mean +/- std summary table
     log_line("\n================ 3-SEED MEAN +- STD FINAL SUMMARY ================")
     agg_summary = {}
     for ds_name in ("cifar10", "fmnist"):

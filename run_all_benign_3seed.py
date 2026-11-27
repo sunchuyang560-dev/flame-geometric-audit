@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-全良性（零攻击者）异构步数 3-Seed 严格纯 IID 对照实验（Chloe 本机 1 job 1 worker）
-- 数据集：CIFAR-10 (ResNet-18 W32, 严格 50/类 IID + 标准数据增强 RandomCrop32 + HFlip)
-- 3 个随机种子：{2024, 2025, 2026}（与主实验 Table 1 同源划分与热身流程）
-- 每轮 10 个客户端全部为良性（0 攻击者）：2x ben120 + 2x ben20 + 6x ben40
-- 防御：公开 FLPoison 原版 FLAME_AbsCos (min_cluster_size=6)
-- 支持按轮末手动暂停标志（PAUSE_ALL_BENIGN）保存完整断点并无缝续跑，以及按 seed 断点续跑。
+All-Benign (Zero-Attacker) Heterogeneous-Budget 3-Seed Strict-IID Control.
+- Dataset: CIFAR-10 (ResNet-18 W32, strict 50 images/class IID + RandomCrop32 + HFlip)
+- Seeds: {2024, 2025, 2026} (homologous partitions and warmup protocol with Table 1)
+- Clients per round (10 total, 0 attackers): 2x ben120 + 2x ben20 + 6x ben40
+- Defense: Public FLPoison FLAME_AbsCos (min_cluster_size=6)
+- Supports round-end manual pause via flag file (PAUSE_ALL_BENIGN) and automatic per-seed resume.
 """
 import os
 import sys
@@ -21,7 +21,7 @@ from torch.utils.data import DataLoader
 import torchvision
 import torchvision.transforms as transforms
 
-# 确保导入同目录主套件组件
+# Import shared model, data partitioning, and FLAME utilities from the main suite
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
@@ -83,6 +83,7 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     tf = transforms.ToTensor()
+    C10_DATA_DIR.mkdir(parents=True, exist_ok=True)
     train_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=True, download=True, transform=tf)
     test_ds = torchvision.datasets.CIFAR10(root=str(C10_DATA_DIR), train=False, download=True, transform=tf)
     test_loader = DataLoader(test_ds, batch_size=256, shuffle=False, num_workers=0)
@@ -127,7 +128,7 @@ def main():
         model = CifarResNet18(width=32, num_classes=10).to(device)
         param_keys = tuple(n for n, _ in model.named_parameters())
 
-        # 1) 热身阶段（20 轮纯良性 FedAvg，与主实验同源）
+        # 1) Warmup phase (20 rounds of clean FedAvg, homologous with the main suite)
         warmup_ckpt = OUT_DIR / f"all_benign_warmup_s{seed}_r{warmup_rounds}.pt"
         if warmup_ckpt.exists():
             warmup_state = torch.load(warmup_ckpt, map_location="cpu", weights_only=True)
@@ -166,7 +167,7 @@ def main():
             torch.save(cur_state, warmup_ckpt)
             warmup_state = cur_state
 
-        # 2) 全良性异构步数闭环阶段（40 轮 FLAME_AbsCos，0 攻击者）
+        # 2) All-benign heterogeneous-budget closed-loop phase (40 rounds FLAME_AbsCos, 0 attackers)
         log_line(f"\n================ [{skey} | ALL-BENIGN FLAME_AbsCos R21-R60] ================")
         cur_state = copy.deepcopy(warmup_state)
         stats = {k: [0, 0] for k in role_names}
