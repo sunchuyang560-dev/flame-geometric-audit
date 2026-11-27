@@ -1,0 +1,197 @@
+{
+  "protocol": "CIFAR-10 ResNet-18 (W32) Strict-IID + Standard Aug | All-Benign (0 Attackers): 2x ben120, 2x ben20, 6x ben40 | FLAME_AbsCos",
+  "elapsed_seconds": 2175.8,
+  "aggregate": {
+    "n_seeds": 3,
+    "ben120_rej_mean": 100.0,
+    "ben120_rej_std": 0.0,
+    "ben20_rej_mean": 0.0,
+    "ben20_rej_std": 0.0,
+    "ben40_rej_mean": 33.33,
+    "ben40_rej_std": 0.0,
+    "final_acc_mean": 81.16,
+    "final_acc_std": 0.3,
+    "mean_r2": 0.99815,
+    "all_rounds_exact_6_accepted": true,
+    "total_benign_rounds": 120
+  },
+  "results": {
+    "seed2024": {
+      "num_rounds": 40,
+      "final_ACC": 80.75,
+      "rejection_rate_pct": {
+        "ben120": 100.0,
+        "ben20": 0.0,
+        "ben40": 33.33
+      },
+      "rejection_counts": {
+        "ben120": "80/80",
+        "ben20": "0/80",
+        "ben40": "80/240"
+      },
+      "mean_update_l2_norm": {
+        "ben120": 9.5939,
+        "ben20": 3.5139,
+        "ben40": 5.4078
+      },
+      "mean_taylor_r2": 0.99785,
+      "all_rounds_exact_6_accepted": true,
+      "accepted_counts_min_max": [
+        6,
+        6
+      ],
+      "eval_curve": [
+        {
+          "round": 25,
+          "ACC": 67.08
+        },
+        {
+          "round": 30,
+          "ACC": 70.95
+        },
+        {
+          "round": 35,
+          "ACC": 72.55
+        },
+        {
+          "round": 40,
+          "ACC": 74.45
+        },
+        {
+          "round": 45,
+          "ACC": 75.96
+        },
+        {
+          "round": 50,
+          "ACC": 78.22
+        },
+        {
+          "round": 55,
+          "ACC": 79.57
+        },
+        {
+          "round": 60,
+          "ACC": 80.75
+        }
+      ]
+    },
+    "seed2025": {
+      "num_rounds": 40,
+      "final_ACC": 81.47,
+      "rejection_rate_pct": {
+        "ben120": 100.0,
+        "ben20": 0.0,
+        "ben40": 33.33
+      },
+      "rejection_counts": {
+        "ben120": "80/80",
+        "ben20": "0/80",
+        "ben40": "80/240"
+      },
+      "mean_update_l2_norm": {
+        "ben120": 9.4893,
+        "ben20": 3.4155,
+        "ben40": 5.2899
+      },
+      "mean_taylor_r2": 0.99829,
+      "all_rounds_exact_6_accepted": true,
+      "accepted_counts_min_max": [
+        6,
+        6
+      ],
+      "eval_curve": [
+        {
+          "round": 25,
+          "ACC": 67.88
+        },
+        {
+          "round": 30,
+          "ACC": 70.32
+        },
+        {
+          "round": 35,
+          "ACC": 73.13
+        },
+        {
+          "round": 40,
+          "ACC": 75.43
+        },
+        {
+          "round": 45,
+          "ACC": 76.92
+        },
+        {
+          "round": 50,
+          "ACC": 78.81
+        },
+        {
+          "round": 55,
+          "ACC": 79.49
+        },
+        {
+          "round": 60,
+          "ACC": 81.47
+        }
+      ]
+    },
+    "seed2026": {
+      "num_rounds": 40,
+      "final_ACC": 81.26,
+      "rejection_rate_pct": {
+        "ben120": 100.0,
+        "ben20": 0.0,
+        "ben40": 33.33
+      },
+      "rejection_counts": {
+        "ben120": "80/80",
+        "ben20": "0/80",
+        "ben40": "80/240"
+      },
+      "mean_update_l2_norm": {
+        "ben120": 9.4365,
+        "ben20": 3.3829,
+        "ben40": 5.2302
+      },
+      "mean_taylor_r2": 0.99831,
+      "all_rounds_exact_6_accepted": true,
+      "accepted_counts_min_max": [
+        6,
+        6
+      ],
+      "eval_curve": [
+        {
+          "round": 25,
+          "ACC": 68.08
+        },
+        {
+          "round": 30,
+          "ACC": 70.49
+        },
+        {
+          "round": 35,
+          "ACC": 70.92
+        },
+        {
+          "round": 40,
+          "ACC": 74.19
+        },
+        {
+          "round": 45,
+          "ACC": 75.53
+        },
+        {
+          "round": 50,
+          "ACC": 78.48
+        },
+        {
+          "round": 55,
+          "ACC": 79.76
+        },
+        {
+          "round": 60,
+          "ACC": 81.26
+        }
+      ]
+    }
+  }
+}
