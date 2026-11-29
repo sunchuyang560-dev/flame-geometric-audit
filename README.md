@@ -52,23 +52,42 @@ This repository provides self-contained, single-GPU reproduction scripts and 3-s
 | FreqFed (NDSS '24) | 100.0±0.0 | 100.0±0.0 | 0.8±1.2 | 100.0±0.0 | 81.95±0.57 | 1.99±0.23 |
 | AlignIns (CVPR '25) | 58.3±3.1 | 100.0±0.0 | 34.2±5.9 | 60.0±2.0 | 81.79±0.27 | 62.70±12.90 |
 
+### Extended 3-Seed Generalization & Cross-Implementation Audit (`tdsc_audit/`, `mean ± sample SD`)
+
+- **3-Seed Cross-Implementation Non-IID ($\alpha_D{=}0.5$, 80 rounds):** All four independent implementations (`Paper Alg. 1`, `FLPoison`, `3DFed`, `zhmzm/FLAME`) fail at $\gamma{=}1.0$ (`97.49%–98.11%` ASR) yet jump to `90.6%–99.6%` malicious rejection at $\gamma{=}3.0$ (and `1.25% → 93.34%` under default `min_samples=6`). `Smallest-6-Norm` matches `Paper Alg. 1` in **188/240** exact rounds (`0.9298` Jaccard) and **240/240** malicious-admission rounds (round-level Spearman norm-vs.-rejection $\rho=0.813$, median $0.853$).
+- **Natural Data-Volume Heterogeneity (identical $E{=}5$ epochs, zero artificial step slots):** FLAME rejects **77.44% ± 5.54%** of uploads from top-quartile large-data honest clients vs. **17.02% ± 5.55%** for bottom-quartile clients ($4.55\times$ disparity; Spearman $\rho=0.726$), dropping clean ACC by 5.52 pp and raising BadNets ASR from `85.44% ± 3.41%` (unweighted FedAvg) to **`91.26% ± 3.76%`** (matching `Smallest-6-Norm` at `77.96%` / `93.29%`).
+- **DBA, Scale $n{=}20$, CIFAR-100, and VGG-11:** Identical `100/100/0/0/33.3%` step-switch holds under DBA (`90.59%` ASR), CIFAR-100 ResNet-18 (`70.46%` vs. `81.04%` DeltaCos), CIFAR-10 VGG-11 (`62.58%` vs. `90.03%` DeltaCos), and $n{=}20$ with 4–6 malicious participants (`0.0%` Mal-20 / `100.0%` Ben-120 rejection, unchanged under `min_samples=11`).
+- **3-Seed Data-Augmentation Overfitting Ablation:** Disabling augmentation contracts $r_{\text{ben120}}$ from `9.165` toward $r_{\text{ben40}}$ (`7.323` vs. `7.058`) and lowers Ben-120 rejection from `100.00% ± 0.00%` to `53.33% ± 5.20%`.
+
 ---
 
 ## Repository Structure
 
 ```text
 .
-├── run_flame_audit_suite.py       # Table I: 3-seed CIFAR-10 & Fashion-MNIST audit (AbsCos vs. DeltaCos)
-├── run_fmnist_lowstep5.py         # Table I: Fashion-MNIST low=5 radius-reversal verification
+├── run_flame_audit_suite.py       # Table 1: 3-seed CIFAR-10 & Fashion-MNIST audit (AbsCos vs. DeltaCos)
+├── run_fmnist_lowstep5.py         # Table 1: Fashion-MNIST low=5 radius-reversal verification
 ├── run_all_benign_3seed.py        # Zero-attacker all-benign 3-seed control (2x ben120, 2x ben20, 6x ben40)
-├── run_table3_sota_3seed.py       # Table III: Homologous 3-seed benchmark (Multi-Metrics, MESAS, FreqFed, AlignIns)
-├── make_figures.py                # Reproduces Figures 2 & 3 directly from results/*.json
+├── run_table3_sota_3seed.py       # Table 5: Homologous 3-seed benchmark (Multi-Metrics, FreqFed, AlignIns)
+├── make_figures.py                # Reproduces figures directly from results/*.json
+├── tdsc_audit/                    # Extended 3-seed audit suite (with per-round JSONL traces & pause/resume)
+│   ├── tdsc_core.py
+│   ├── job1_table2_aug.py         # 3-seed Cross-Implementation Non-IID + min_samples + Aug ablation
+│   ├── job2_natural_dba_n20.py    # Natural heterogeneity (E=5) + DBA + n=20 (4-6 malicious)
+│   └── job3_c100_vgg11.py         # CIFAR-100 (ResNet-18 W32) + CIFAR-10 (VGG-11)
 ├── requirements.txt               # Python dependencies
 └── results/
     ├── flame_audit_suite_summary.json
     ├── fmnist_lowstep5_3seed_summary.json
     ├── all_benign_3seed_summary.json
-    └── table3_sota_3seed_summary.json
+    ├── table3_sota_3seed_summary.json
+    └── tdsc_audit_20261129/       # Final 3-seed summary JSONs & per-round JSONL traces
+        ├── job1_table2_aug_summary.json
+        ├── job2_natural_dba_n20_summary.json
+        ├── job3_c100_vgg11_summary.json
+        ├── round_traces_job1.jsonl
+        ├── round_traces_job2.jsonl
+        └── round_traces_job3.jsonl
 ```
 
 ---

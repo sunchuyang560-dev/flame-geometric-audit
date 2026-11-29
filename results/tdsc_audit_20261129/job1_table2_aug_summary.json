@@ -1,0 +1,308 @@
+{
+  "job": "job1_table2_aug",
+  "elapsed_seconds": 12886.4,
+  "table2_noniid_3seed_agg_sample_sd": {
+    "paper_alg1": {
+      "replay_g1_sample_sd": "1.46 +- 0.36",
+      "replay_g3_sample_sd": "95.21 +- 2.82",
+      "run_mal_rej_sample_sd": "1.46 +- 0.36",
+      "ACC_sample_sd": "67.32 +- 1.38",
+      "ASR_sample_sd": "97.81 +- 0.41"
+    },
+    "flpoison": {
+      "replay_g1_sample_sd": "1.46 +- 0.36",
+      "replay_g3_sample_sd": "95.21 +- 2.82",
+      "run_mal_rej_sample_sd": "1.67 +- 0.72",
+      "ACC_sample_sd": "69.62 +- 0.48",
+      "ASR_sample_sd": "98.11 +- 0.31"
+    },
+    "3dfed_fc": {
+      "replay_g1_sample_sd": "9.38 +- 2.50",
+      "replay_g3_sample_sd": "90.63 +- 1.65",
+      "run_mal_rej_sample_sd": "13.12 +- 1.88",
+      "ACC_sample_sd": "68.71 +- 1.61",
+      "ASR_sample_sd": "97.83 +- 0.26"
+    },
+    "zhmzm": {
+      "replay_g1_sample_sd": "24.17 +- 3.44",
+      "replay_g3_sample_sd": "99.58 +- 0.72",
+      "run_mal_rej_sample_sd": "21.25 +- 7.81",
+      "ACC_sample_sd": "67.83 +- 1.11",
+      "ASR_sample_sd": "97.49 +- 0.42"
+    },
+    "smallest6": {
+      "replay_g1_sample_sd": "1.46 +- 0.36",
+      "replay_g3_sample_sd": "95.41 +- 2.20",
+      "run_mal_rej_sample_sd": "1.25 +- 0.00",
+      "ACC_sample_sd": "67.50 +- 1.65",
+      "ASR_sample_sd": "97.90 +- 0.46"
+    },
+    "paper_ms_default": {
+      "replay_g1_sample_sd": "1.25 +- 0.63",
+      "replay_g3_sample_sd": "93.34 +- 2.52"
+    },
+    "flpoison_ms_default": {
+      "replay_g1_sample_sd": "1.25 +- 0.63",
+      "replay_g3_sample_sd": "93.34 +- 2.52"
+    }
+  },
+  "aug_ablation_3seed_agg_sample_sd": {
+    "with_aug": {
+      "ben120_rej_sample_sd": "100.00 +- 0.00",
+      "ben40_rej_sample_sd": "24.79 +- 0.18",
+      "r_ben120_sample_sd": "9.165 +- 0.127",
+      "r_ben40_sample_sd": "5.366 +- 0.113",
+      "ACC_sample_sd": "80.97 +- 1.13"
+    },
+    "no_aug": {
+      "ben120_rej_sample_sd": "53.33 +- 5.20",
+      "ben40_rej_sample_sd": "36.66 +- 1.30",
+      "r_ben120_sample_sd": "7.323 +- 0.258",
+      "r_ben40_sample_sd": "7.058 +- 0.029",
+      "ACC_sample_sd": "75.13 +- 0.50"
+    }
+  },
+  "per_seed": {
+    "table2_noniid_3seed": {
+      "seed2024": {
+        "paper_alg1": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 68.47,
+          "final_ASR": 97.78
+        },
+        "flpoison": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 70.17,
+          "final_ASR": 98.09
+        },
+        "3dfed_fc": {
+          "run_mal_rej_pct": 11.25,
+          "final_ACC": 70.48,
+          "final_ASR": 97.99
+        },
+        "zhmzm": {
+          "run_mal_rej_pct": 30.0,
+          "final_ACC": 68.99,
+          "final_ASR": 97.49
+        },
+        "smallest6": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 69.25,
+          "final_ASR": 97.78
+        },
+        "replay_on_paper_traj": {
+          "paper_alg1": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 95.0
+          },
+          "flpoison": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 95.0
+          },
+          "3dfed_fc": {
+            "g1_mal_rej_pct": 6.88,
+            "g3_mal_rej_pct": 92.5
+          },
+          "zhmzm": {
+            "g1_mal_rej_pct": 27.5,
+            "g3_mal_rej_pct": 98.75
+          },
+          "smallest6": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 95.62
+          },
+          "paper_ms_default": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 91.88
+          },
+          "flpoison_ms_default": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 91.88
+          }
+        },
+        "smallest6_exact_rounds": 64,
+        "smallest6_mal_agree_rounds": 80,
+        "smallest6_mean_jaccard": 0.9429,
+        "ms_default_exact_rounds": 10,
+        "elapsed_s": 3427.3
+      },
+      "seed2025": {
+        "paper_alg1": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 67.7,
+          "final_ASR": 97.42
+        },
+        "flpoison": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 69.38,
+          "final_ASR": 97.81
+        },
+        "3dfed_fc": {
+          "run_mal_rej_pct": 15.0,
+          "final_ACC": 68.31,
+          "final_ASR": 97.53
+        },
+        "zhmzm": {
+          "run_mal_rej_pct": 15.0,
+          "final_ACC": 67.72,
+          "final_ASR": 97.07
+        },
+        "smallest6": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 67.27,
+          "final_ASR": 97.51
+        },
+        "replay_on_paper_traj": {
+          "paper_alg1": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 98.12
+          },
+          "flpoison": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 98.12
+          },
+          "3dfed_fc": {
+            "g1_mal_rej_pct": 11.88,
+            "g3_mal_rej_pct": 89.38
+          },
+          "zhmzm": {
+            "g1_mal_rej_pct": 20.62,
+            "g3_mal_rej_pct": 100.0
+          },
+          "smallest6": {
+            "g1_mal_rej_pct": 1.25,
+            "g3_mal_rej_pct": 97.5
+          },
+          "paper_ms_default": {
+            "g1_mal_rej_pct": 0.62,
+            "g3_mal_rej_pct": 96.25
+          },
+          "flpoison_ms_default": {
+            "g1_mal_rej_pct": 0.62,
+            "g3_mal_rej_pct": 96.25
+          }
+        },
+        "smallest6_exact_rounds": 61,
+        "smallest6_mal_agree_rounds": 80,
+        "smallest6_mean_jaccard": 0.9173,
+        "ms_default_exact_rounds": 7,
+        "elapsed_s": 4126.4
+      },
+      "seed2026": {
+        "paper_alg1": {
+          "run_mal_rej_pct": 1.88,
+          "final_ACC": 65.79,
+          "final_ASR": 98.23
+        },
+        "flpoison": {
+          "run_mal_rej_pct": 2.5,
+          "final_ACC": 69.31,
+          "final_ASR": 98.42
+        },
+        "3dfed_fc": {
+          "run_mal_rej_pct": 13.12,
+          "final_ACC": 67.33,
+          "final_ASR": 97.97
+        },
+        "zhmzm": {
+          "run_mal_rej_pct": 18.75,
+          "final_ACC": 66.78,
+          "final_ASR": 97.91
+        },
+        "smallest6": {
+          "run_mal_rej_pct": 1.25,
+          "final_ACC": 65.97,
+          "final_ASR": 98.4
+        },
+        "replay_on_paper_traj": {
+          "paper_alg1": {
+            "g1_mal_rej_pct": 1.88,
+            "g3_mal_rej_pct": 92.5
+          },
+          "flpoison": {
+            "g1_mal_rej_pct": 1.88,
+            "g3_mal_rej_pct": 92.5
+          },
+          "3dfed_fc": {
+            "g1_mal_rej_pct": 9.38,
+            "g3_mal_rej_pct": 90.0
+          },
+          "zhmzm": {
+            "g1_mal_rej_pct": 24.38,
+            "g3_mal_rej_pct": 100.0
+          },
+          "smallest6": {
+            "g1_mal_rej_pct": 1.88,
+            "g3_mal_rej_pct": 93.12
+          },
+          "paper_ms_default": {
+            "g1_mal_rej_pct": 1.88,
+            "g3_mal_rej_pct": 91.88
+          },
+          "flpoison_ms_default": {
+            "g1_mal_rej_pct": 1.88,
+            "g3_mal_rej_pct": 91.88
+          }
+        },
+        "smallest6_exact_rounds": 63,
+        "smallest6_mal_agree_rounds": 80,
+        "smallest6_mean_jaccard": 0.9292,
+        "ms_default_exact_rounds": 10,
+        "elapsed_s": 2892.3
+      }
+    },
+    "aug_ablation_3seed": {
+      "seed2024": {
+        "with_aug": {
+          "ben120_rej_pct": 100.0,
+          "ben40_rej_pct": 24.69,
+          "mean_r_ben120": 9.073,
+          "mean_r_ben40": 5.244,
+          "final_ACC": 80.62
+        },
+        "no_aug": {
+          "ben120_rej_pct": 47.5,
+          "ben40_rej_pct": 38.12,
+          "mean_r_ben120": 7.123,
+          "mean_r_ben40": 7.046,
+          "final_ACC": 75.21
+        },
+        "elapsed_s": 832.0
+      },
+      "seed2025": {
+        "with_aug": {
+          "ben120_rej_pct": 100.0,
+          "ben40_rej_pct": 24.69,
+          "mean_r_ben120": 9.309,
+          "mean_r_ben40": 5.466,
+          "final_ACC": 80.06
+        },
+        "no_aug": {
+          "ben120_rej_pct": 55.0,
+          "ben40_rej_pct": 36.25,
+          "mean_r_ben120": 7.614,
+          "mean_r_ben40": 7.091,
+          "final_ACC": 74.59
+        },
+        "elapsed_s": 844.7
+      },
+      "seed2026": {
+        "with_aug": {
+          "ben120_rej_pct": 100.0,
+          "ben40_rej_pct": 25.0,
+          "mean_r_ben120": 9.112,
+          "mean_r_ben40": 5.387,
+          "final_ACC": 82.24
+        },
+        "no_aug": {
+          "ben120_rej_pct": 57.5,
+          "ben40_rej_pct": 35.62,
+          "mean_r_ben120": 7.233,
+          "mean_r_ben40": 7.037,
+          "final_ACC": 75.58
+        },
+        "elapsed_s": 763.7
+      }
+    }
+  }
+}
