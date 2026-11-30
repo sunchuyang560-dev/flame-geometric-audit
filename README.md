@@ -24,9 +24,10 @@ This repository provides self-contained, single-GPU reproduction scripts and com
    - Across 6 seeds (`{2024..2029}`, $\sigma_n{=}0.001$), budget-matched `Mal-40` splits into 5 high-reject seeds (`92.5%–100.0%` 40-round rej., `1.77%–2.78%` ASR) and 1 low-reject seed (`seed2027`: `5.0%` rej., `93.41%` ASR).
    - **Forward 6-round break-in** (`seeds 2024–2026`): 6 rounds of 20-step entry flip matched-window ($R{=}27\text{--}60$) native 40-step rejection from **`100.0%` to `6.86% ± 9.46%`** and final ASR from **`2.21%` to `94.39% ± 0.88%`**.
    - **Reverse 3-round lock-out** (`seed2027`): blocking `Mal-40` for 3 rounds flips matched-window ($R{=}24\text{--}60$) rejection from **`2.7%` to `100.0%`** and final ASR from **`93.41%` to `2.54%`**.
-4. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`, `job2`, `job3`, `job5`):**
-   - **Fixed-Trajectory Continuous Sweeps:** Across 45 real rounds ($\rho = r / r_{(6)} \in [0.60, 1.50]$), both `Mal-120` and `Ben-120` exhibit `0.0%` rejection for $\rho \le 0.95$ and `100.0%` for $\rho \ge 1.10$; at $\rho = 1.00$, `Mal-120` is rejected less often than `Ben-120` (`20.0%` vs. `86.7%`).
-   - **Natural Heterogeneity ($E{=}5$, Dirichlet $\alpha_D{=}0.5$, zero artificial step slots):** Top-quartile large-data honest clients suffer `77.44% ± 5.54%` rejection vs. `17.02% ± 5.55%` for bottom-quartile peers (`4.55x`). In paired **equal-norm replay** on fixed closed-loop FLAME trajectories, the group rejection gap drops by **73%** (`58.0 pp → 15.7 pp`).
+4. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`–`job5`, `unified_20261201/`):**
+   - **Unified Paper Alg. 1 ($\sigma_n{=}0.001$) Suite (`tdsc_audit/unified_20261201/`):** Re-runs all Table I–V and Supplemental Table IV benchmarks under the unified paper-scale configuration ($\sigma_n{=}0.001$, seeds `{2024, 2025, 2026}`), including full 80-round closed-loop `Paper (min_samples=6)` (`0.8%` rej., `97.84%` ASR) and converged `Mal-10 + Update Delta-Cos` (`87.5%` rej., `6.55%` ASR).
+   - **Fixed-Trajectory Continuous Sweeps:** Across 45 real rounds ($\rho = r / r_{(6)} \in [0.60, 1.50]$, $\sigma_n{=}0.001$), both `Mal-120` and `Ben-120` exhibit `0.0%` rejection for $\rho \le 0.95$ and `100.0%` for $\rho \ge 1.10$; at $\rho = 1.00$, `Mal-120` is rejected far less often than `Ben-120` (`6.7%` vs. `82.2%`).
+   - **Natural Heterogeneity ($E{=}5$, Dirichlet $\alpha_D{=}0.5$, zero artificial step slots):** Top-quartile large-data honest clients suffer `76.68% ± 6.43%` rejection vs. `18.24% ± 5.99%` for bottom-quartile peers (`4.20x`). In **inline equal-norm replay** on the exact same per-round uploads of the closed-loop FLAME trajectory, the group rejection gap drops by **87%** (`58.44 pp → 7.73 pp`).
    - **Cross-Implementation & Cross-Library Audit:** On 240 Non-IID rounds, a two-line smallest-norm baseline matches FLAME Algorithm 1 on malicious admission in `240/240` rounds and on the full admitted set in `188/240` rounds (mean Jaccard `0.9298`). `hdbscan 0.8.44` and `scikit-learn` `HDBSCAN` achieve **`100.0%` round-level agreement** across tested traces.
    - **Broad Generalization & Modern Defenses:** Verified across DBA triggers, CIFAR-100, VGG-11, larger scale ($n{=}20$, `4–6` attackers), Update Delta-Cos, and preliminary probes of Multi-Metrics (ICCV '23), FreqFed (NDSS '24), and AlignIns (CVPR '25).
 
@@ -50,7 +51,8 @@ This repository provides self-contained, single-GPU reproduction scripts and com
 │   ├── job5_causal_replay_and_equal_norm.py# Continuous radius sweep + equal-norm replay + sklearn HDBSCAN check
 │   ├── job6_hysteresis_and_baselines.py    # 6-seed Mal-40 bimodality + n=20 Delta-Cos + FedAvg baselines
 │   ├── job7_hysteresis_switch_3r.py        # Same-seed 3-round bidirectional hysteresis switch
-│   └── job8_hysteresis_switch_6r.py        # Same-seed 6-round forward break-in hysteresis switch
+│   ├── job8_hysteresis_switch_6r.py        # Same-seed 6-round forward break-in hysteresis switch
+│   └── unified_20261201/                   # Unified Paper Alg. 1 (sigma_n=0.001) suite & Fig. 2 generator
 ├── requirements.txt                        # Python dependencies
 └── results/
     ├── flame_audit_suite_summary.json
@@ -58,7 +60,8 @@ This repository provides self-contained, single-GPU reproduction scripts and com
     ├── all_benign_3seed_summary.json
     ├── table3_sota_3seed_summary.json
     ├── tdsc_audit_20261129/                # Summaries & per-round JSONL traces for jobs 1-3
-    └── tdsc_audit_20261130/                # Summaries & per-round JSONL traces for jobs 4-8
+    ├── tdsc_audit_20261130/                # Summaries & per-round JSONL traces for jobs 4-8
+    └── tdsc_unified_20261201/              # Unified sigma_n=0.001 summaries & SHA-256 manifest
 ```
 
 ---
