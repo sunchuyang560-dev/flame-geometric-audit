@@ -7,7 +7,7 @@ Job 5: Fixed-trajectory causal radius sweeps, equal-norm replay, and cross-libra
      rho = r / r_(6) in {0.60, 0.80, 0.90, 0.95, 1.00, 1.05, 1.10, 1.25, 1.50}.
    - Match Mal-120 and Mal-20 to the round mean Ben-40 radius.
    - Shrink honest Ben-120 to r(Ben-20) in zero-attacker rounds.
-2) Natural data-volume heterogeneity (E=5, Dirichlet alpha=0.5, 3 seeds, 120 rounds on fixed FedAvg trajectories):
+2) Natural data-volume heterogeneity (E=5, Dirichlet alpha=0.5, 3 seeds, 120 rounds on fixed FLAME trajectories):
    (a) Raw FLAME (hdbscan 0.8.44), (b) scikit-learn HDBSCAN cross-check, and (c) Equal-Norm Replay.
 """
 import argparse
@@ -198,7 +198,7 @@ def main():
             if 0 not in set(select_paper_alg1(z_abs_shr, min_samples=1)):
                 z_shr += 1
 
-            # Advance fixed FedAvg trajectory by one round
+            # Advance fixed closed-loop FLAME trajectory by one round
             base_state, _ = aggregate_clip_noise(base_state, ups, sel_hdb, norms, param_keys, noise_mode="paper", seed=seed * 1000 + r)
             if pause_ctrl.should_pause():
                 pause_ctrl.save_pause_state({"part": "A", "seed": seed, "r": r})

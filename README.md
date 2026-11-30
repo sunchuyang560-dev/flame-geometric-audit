@@ -26,7 +26,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
    - **Reverse 3-round lock-out** (`seed2027`): blocking `Mal-40` for 3 rounds flips matched-window ($R{=}24\text{--}60$) rejection from **`2.7%` to `100.0%`** and final ASR from **`93.41%` to `2.54%`**.
 4. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`, `job2`, `job3`, `job5`):**
    - **Fixed-Trajectory Continuous Sweeps:** Across 45 real rounds ($\rho = r / r_{(6)} \in [0.60, 1.50]$), both `Mal-120` and `Ben-120` exhibit `0.0%` rejection for $\rho \le 0.95$ and `100.0%` for $\rho \ge 1.10$; at $\rho = 1.00$, `Mal-120` is rejected less often than `Ben-120` (`20.0%` vs. `86.7%`).
-   - **Natural Heterogeneity ($E{=}5$, Dirichlet $\alpha_D{=}0.5$, zero artificial step slots):** Top-quartile large-data honest clients suffer `77.44% ± 5.54%` rejection vs. `17.02% ± 5.55%` for bottom-quartile peers (`4.55x`). In paired **equal-norm replay** on fixed Unweighted FedAvg trajectories, the group rejection gap drops by **73%** (`58.0 pp → 15.7 pp`).
+   - **Natural Heterogeneity ($E{=}5$, Dirichlet $\alpha_D{=}0.5$, zero artificial step slots):** Top-quartile large-data honest clients suffer `77.44% ± 5.54%` rejection vs. `17.02% ± 5.55%` for bottom-quartile peers (`4.55x`). In paired **equal-norm replay** on fixed closed-loop FLAME trajectories, the group rejection gap drops by **73%** (`58.0 pp → 15.7 pp`).
    - **Cross-Implementation & Cross-Library Audit:** On 240 Non-IID rounds, a two-line smallest-norm baseline matches FLAME Algorithm 1 on malicious admission in `240/240` rounds and on the full admitted set in `188/240` rounds (mean Jaccard `0.9298`). `hdbscan 0.8.44` and `scikit-learn` `HDBSCAN` achieve **`100.0%` round-level agreement** across tested traces.
    - **Broad Generalization & Modern Defenses:** Verified across DBA triggers, CIFAR-100, VGG-11, larger scale ($n{=}20$, `4–6` attackers), Update Delta-Cos, and preliminary probes of Multi-Metrics (ICCV '23), FreqFed (NDSS '24), and AlignIns (CVPR '25).
 
@@ -76,6 +76,16 @@ cd flame-geometric-audit
 conda create -n flame-audit python=3.10 -y
 conda activate flame-audit
 pip install -r requirements.txt
+# For exact Proposition 1 library reproduction (hdbscan==0.8.44):
+# pip install -r requirements-lock.txt
+```
+
+### Dataset Preparation
+
+Some scripts use `download=False` to avoid redundant network calls in cluster environments. On a fresh machine, pre-download CIFAR-10, CIFAR-100, and Fashion-MNIST into `./data` once before running the audit scripts:
+
+```bash
+python -c "import torchvision; [ds('./data', train=t, download=True) for ds in (torchvision.datasets.CIFAR10, torchvision.datasets.CIFAR100, torchvision.datasets.FashionMNIST) for t in (True, False)]"
 ```
 
 ### Reproducing Key Audits
