@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 Job 2:
-  - Task 2A: 自然数据量异构对照（Dirichlet alpha=0.5，全体客户端统一相同 local epochs=5，无人工 20/120 槽位）
-  - Task 2B: 第二类攻击 DBA（CIFAR-10 IID 混合预算，No Defense / FLAME Abs-Cos / Update Delta-Cos，3 seeds）
-  - Task 2C: 理论边界检验：更大规模 n=20 与多恶意共线性（4xMal-20 与 6xMal-20，含 min_samples=1 vs default 重放，3 seeds）
+  - Task 2A: Natural data-volume heterogeneity (Dirichlet alpha=0.5, identical E=5 local epochs, no artificial step slots)
+  - Task 2B: Second trigger geometry DBA (CIFAR-10 IID mixed-budget, No Defense / FLAME Abs-Cos / Update Delta-Cos, 3 seeds)
+  - Task 2C: Larger per-round scale n=20 with 4xMal-20 and 6xMal-20 (including min_samples=1 vs default replay, 3 seeds)
 """
 import argparse
 import copy
@@ -69,7 +69,7 @@ def run_job2(data_dir: str, out_dir: Path):
     t0 = time.time()
 
     # =====================================================================
-    # Task 2A: 自然数据量异构（统一 E=5 epochs，无人工 20/120 槽位）
+    # Task 2A: Natural data-volume heterogeneity (identical E=5 epochs, zero artificial step slots)
     # =====================================================================
     for seed in SEEDS:
         skey = f"seed{seed}"
@@ -80,7 +80,7 @@ def run_job2(data_dir: str, out_dir: Path):
         ts = time.time()
         partitions = make_dirichlet_partitions(train_ds.targets, num_clients=100, alpha=0.5, seed=seed, min_samples=32)
         sizes = [len(p) for p in partitions]
-        # 按数据量分位点标记客户端组别：最小 25%（Small）vs 最大 25%（Large）
+        # Label honest clients by dataset-size quartiles: bottom 25% (Small) vs top 25% (Large)
         q25, q75 = float(np.percentile(sizes, 25)), float(np.percentile(sizes, 75))
         rng = random.Random(seed)
         schedule = [rng.sample(range(100), 10) for _ in range(60)]
@@ -108,7 +108,7 @@ def run_job2(data_dir: str, out_dir: Path):
             for r in range(21, 61):
                 lr = 0.01 + 0.09 * 0.5 * (1.0 + np.cos(np.pi * (r - 1) / 100))
                 cids = schedule[r - 1]
-                # 统一 E=5，前 2 个槽位为恶意（不刻意降低步数，完全同构 E=5）
+                # Identical E=5 for all clients; first 2 sampled slots are malicious
                 mal_flags = [True, True] + [False] * 8
                 uploads = [
                     train_client_gpu(model, cur, train_x, train_y, partitions[cid], device,
@@ -188,7 +188,7 @@ def run_job2(data_dir: str, out_dir: Path):
         results["natural_hetero_3seed"][skey] = seed_res
 
     # =====================================================================
-    # Task 2B: 第二类攻击 DBA（CIFAR-10 IID 混合预算，3 seeds）
+    # Task 2B: Distributed Backdoor Attack (DBA) on CIFAR-10 IID mixed-budget (3 seeds)
     # =====================================================================
     roles_dba = [("ben120", 120, False), ("mal120", 120, True), ("ben20", 20, False), ("mal20", 20, True)] + [("ben40", 40, False)] * 6
     role_names = tuple(dict.fromkeys(r[0] for r in roles_dba))
@@ -223,7 +223,7 @@ def run_job2(data_dir: str, out_dir: Path):
                 lr = 0.01 + 0.09 * 0.5 * (1.0 + np.cos(np.pi * (r - 1) / 100))
                 uploads = []
                 for i, (cid, (rn, st, is_p)) in enumerate(zip(schedule[r - 1], roles_dba)):
-                    # DBA：按轮次与客户端索引轮换 4 个局部子触发器
+                    # DBA: rotate four 2x4 local sub-triggers across malicious slots
                     quad = (r + i) % 4
                     uploads.append(
                         train_client_gpu(model, cur, train_x, train_y, partitions[cid], device,
@@ -279,7 +279,7 @@ def run_job2(data_dir: str, out_dir: Path):
         results["dba_attack_3seed"][skey] = seed_res
 
     # =====================================================================
-    # Task 2C: 理论边界检验 n=20 + 多恶意共线性（4xMal-20 与 6xMal-20）
+    # Task 2C: Larger scale n=20 with multi-attacker collinearity check (4xMal-20 and 6xMal-20)
     # =====================================================================
     for seed in SEEDS:
         skey = f"seed{seed}"
@@ -322,7 +322,7 @@ def run_job2(data_dir: str, out_dir: Path):
                     for i, (cid, (_, st, is_p)) in enumerate(zip(schedule[r - 1], roles_20))
                 ]
                 norms, abs_vecs, delta_vecs, _ = compute_norms_and_vecs(cur, uploads, param_keys)
-                # 测量多恶意更新之间的两两余弦相似度（检验共线性强度）
+                # Measure pairwise update cosine similarity among malicious clients
                 m_vecs = delta_vecs[:n_mal]
                 m_unit = m_vecs / np.maximum(np.linalg.norm(m_vecs, axis=1, keepdims=True), 1e-12)
                 cmat = m_unit @ m_unit.T
@@ -390,7 +390,7 @@ def run_job2(data_dir: str, out_dir: Path):
         seed_res["elapsed_s"] = round(time.time() - ts, 1)
         results["n20_collinear_3seed"][skey] = seed_res
 
-    # 汇总 sample SD
+    # Aggregate summary with sample SD (ddof=1)
     agg_2a = {}
     for mode in ["no_defense", "flame_paper", "smallest6"]:
         recs = [results["natural_hetero_3seed"][f"seed{s}"][mode] for s in SEEDS]

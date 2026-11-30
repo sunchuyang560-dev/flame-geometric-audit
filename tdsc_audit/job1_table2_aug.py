@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Job 1: Table II 跨实现 Non-IID 三种子补全（含 min_samples=1 vs default 敏感性重放）
-      + Data-Augmentation 过拟合消融三种子补全。
+Job 1: 3-seed cross-implementation Non-IID audit (including min_samples=1 vs default replay)
+      and 3-seed data-augmentation overfitting ablation.
 """
 import argparse
 import copy
@@ -69,7 +69,7 @@ def run_job1(data_dir: str, out_dir: Path):
     t0 = time.time()
 
     # =====================================================================
-    # Part 1: Table II 跨实现 Non-IID (alpha=0.5, 2xMal-20 vs 8xBen-40, 80r, 3 seeds)
+    # Part 1: Cross-implementation Non-IID audit (alpha=0.5, 2xMal-20 vs 8xBen-40, 80 rounds, 3 seeds)
     # =====================================================================
     impls = ["paper_alg1", "flpoison", "3dfed_fc", "zhmzm", "smallest6"]
     for seed in SEEDS:
@@ -88,7 +88,7 @@ def run_job1(data_dir: str, out_dir: Path):
         param_keys = tuple(n for n, _ in model.named_parameters())
         warmup_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
-        # 20 轮全良性 FedAvg 热身（与原 Table II 一致：40 步，无数据增广）
+        # 20-round all-benign FedAvg warmup (40 steps, no data augmentation)
         for r in range(1, 21):
             lr = 0.01 + 0.09 * 0.5 * (1.0 + np.cos(np.pi * (r - 1) / 100))
             uploads = [
@@ -99,7 +99,7 @@ def run_job1(data_dir: str, out_dir: Path):
             warmup_state = aggregate_fedavg(warmup_state, uploads)
 
         seed_res = {}
-        # 先跑 Paper Alg. 1，同时在每轮固定上传上做所有实现的 gamma=1/gamma=3 以及 min_samples=default 重放
+        # Run Paper Alg. 1 while replaying all implementations at gamma=1/gamma=3 and default min_samples on fixed uploads
         replay_stats = {
             name: {"g1_rej": 0, "g3_rej": 0}
             for name in impls + ["paper_ms_default", "flpoison_ms_default"]
@@ -126,7 +126,7 @@ def run_job1(data_dir: str, out_dir: Path):
 
                 if impl == "paper_alg1":
                     sel = select_paper_alg1(abs_vecs, min_samples=1)
-                    # 在 Paper Alg. 1 轨迹上做固定上传重放（gamma=1 与 gamma=3）
+                    # Fixed-trajectory replay on Paper Alg. 1 uploads (gamma=1 and gamma=3)
                     uploads_g3 = rescale_uploads(cur, uploads, mal_flags, 3.0)
                     norms_g3, abs_vecs_g3, _, _ = compute_norms_and_vecs(cur, uploads_g3, param_keys)
 
@@ -224,7 +224,7 @@ def run_job1(data_dir: str, out_dir: Path):
             f"jaccard={seed_res['smallest6_mean_jaccard']} ms_def_exact={exact_msdef_rounds}/80 t={seed_res['elapsed_s']}s")
 
     # =====================================================================
-    # Part 2: Data-Augmentation 过拟合消融（全良性 2xBen-120 vs 8xBen-40，3 seeds）
+    # Part 2: Data-augmentation overfitting ablation (all-benign 2xBen-120 vs 8xBen-40, 3 seeds)
     # =====================================================================
     for seed in SEEDS:
         skey = f"seed{seed}"
@@ -312,7 +312,7 @@ def run_job1(data_dir: str, out_dir: Path):
         seed_aug["elapsed_s"] = round(time.time() - ts, 1)
         results["aug_ablation_3seed"][skey] = seed_aug
 
-    # 汇总 sample SD (ddof=1)
+    # Aggregate summary with sample SD (ddof=1)
     t2_agg = {}
     for impl in impls:
         recs = [results["table2_noniid_3seed"][f"seed{s}"][impl] for s in SEEDS]

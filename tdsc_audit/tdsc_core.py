@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-FLAME TDSC 补充审计实验公共核心模块（中文注释）。
-包含模型定义（CifarResNet18 W32、CifarVGG11）、数据划分、BadNets/DBA 触发器、
-四种公开 FLAME 聚类实现 + Smallest-k-Norm + min_samples 敏感性重放、
-标准 sample SD (ddof=1) 统计与完整的轮末手动暂停/续跑机制。
+Shared core utilities for the FLAME geometric and empirical audit suite.
+Includes model architectures (CifarResNet18 W32, CifarVGG11), dataset partitioning,
+BadNets/DBA triggers, four audited FLAME clustering rules + Smallest-k-Norm +
+min_samples sensitivity replay, sample SD (ddof=1) aggregation, and manual pause/resume.
 """
 import copy
 import json
@@ -31,7 +31,7 @@ def set_seed(seed: int) -> None:
 
 
 def mean_sample_sd(vals):
-    """计算均值与样本标准差（ddof=1）。"""
+    """Compute mean and sample standard deviation (ddof=1)."""
     arr = np.asarray(vals, dtype=np.float64)
     if arr.size <= 1:
         return float(arr.mean()), 0.0
@@ -44,13 +44,13 @@ def fmt_ms(vals, dec=2):
 
 
 def append_jsonl(path: Path, record: dict) -> None:
-    """将单轮原始指标（范数、选中集合、周期 ACC/ASR 等）追加写入 JSONL 轨迹文件。"""
+    """Append per-round diagnostic metrics (norms, selected set, ACC/ASR) to a JSONL trace file."""
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 class PauseController:
-    """实际入口接入的手动暂停/续跑控制器：平时不写周期断点，仅显式暂停时轮末保存一次完整断点。"""
+    """Manual pause/resume controller: writes a full end-of-round checkpoint only when explicitly requested."""
 
     def __init__(self, job_name: str, out_dir: Path):
         self.job_name = job_name
@@ -93,7 +93,7 @@ class PauseController:
 
 
 # =====================================================================
-# 模型定义：CifarResNet18 (width=32) 与 CifarVGG11 (BN)
+# Model definitions: CifarResNet18 (width=32) and CifarVGG11 (BN)
 # =====================================================================
 
 class BasicBlock(nn.Module):
@@ -146,7 +146,7 @@ class CifarResNet18(nn.Module):
 
 
 class CifarVGG11(nn.Module):
-    """标准 CIFAR-10 VGG-11（带 BN，跨架构验证用）。"""
+    """Standard CIFAR-10 VGG-11 with BatchNorm for cross-architecture evaluation."""
 
     def __init__(self, num_classes=10):
         super().__init__()
@@ -173,7 +173,7 @@ class CifarVGG11(nn.Module):
 
 
 # =====================================================================
-# 数据划分、增广与触发器（BadNets 与 DBA）
+# Data partitioning, augmentation, and backdoor triggers (BadNets and DBA)
 # =====================================================================
 
 def make_strict_iid_partitions(targets, num_clients=100, seed=2024):
@@ -220,8 +220,8 @@ def apply_badnets_trigger(x: torch.Tensor) -> torch.Tensor:
 
 def apply_dba_trigger(x: torch.Tensor, quadrant: int = -1) -> torch.Tensor:
     """
-    DBA 分布式后门触发器（4 个 2x4 局部条块，组合为完整触发器）。
-    quadrant in {0,1,2,3} 为单客户端局部触发器；quadrant=-1 为评测用完整组合触发器。
+    DBA distributed backdoor trigger (four 2x4 local sub-triggers forming a composite patch).
+    quadrant in {0,1,2,3} applies a client-local sub-trigger; quadrant=-1 applies the full composite trigger for evaluation.
     """
     x = x.clone()
     patches = [
@@ -273,7 +273,7 @@ def evaluate_gpu(model, test_x, test_y, target_class=0, trigger_mode="badnets", 
 def train_client_gpu(net, base_state, train_x, train_y, indices, device, lr,
                      steps=None, epochs=None, poison=False, trigger_mode="badnets",
                      dba_quadrant=0, use_aug=True, target_class=0, seed=0):
-    """支持按固定 steps 或固定 epochs 在 GPU 上训练单个客户端。"""
+    """Train a single client on GPU for either a fixed number of SGD steps or local epochs."""
     set_seed(seed)
     net.load_state_dict(base_state)
     net.train()
@@ -320,7 +320,7 @@ def train_client_gpu(net, base_state, train_x, train_y, indices, device, lr,
 
 
 # =====================================================================
-# 聚类筛选与聚合函数（Paper Alg.1 / FLPoison / 3DFed / zhmzm / Smallest-k / Delta-Cos）
+# Clustering filters and aggregators (Paper Alg.1 / FLPoison / 3DFed / zhmzm / Smallest-k / Delta-Cos)
 # =====================================================================
 
 def compute_norms_and_vecs(base_state, uploads, param_keys):
@@ -414,7 +414,7 @@ def select_zhmzm(uploads):
 
 
 def rescale_uploads(base_state, uploads, mal_flags, gamma: float):
-    """保向缩放恶意客户端更新，用于 gamma=3 离线重放。"""
+    """Direction-preserving rescaling of malicious updates for fixed-trajectory gamma=3 replay."""
     out = []
     for u, is_m in zip(uploads, mal_flags):
         if not is_m or abs(gamma - 1.0) < 1e-12:

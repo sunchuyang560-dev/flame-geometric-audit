@@ -1,0 +1,57 @@
+{
+  "runs": {
+    "forward_3r_20step_entry_seed2024": {
+      "mode": "forward_3r_20step_entry",
+      "seed": 2024,
+      "all40_rej_pct": 92.5,
+      "post37_native_mal40_rej_pct": 100.0,
+      "post37_r_mal_mean": 4.1626,
+      "post37_r_ben_mean": 3.3579,
+      "final_ACC": 80.53,
+      "final_ASR": 2.69,
+      "last5_ASR": 2.47
+    },
+    "forward_3r_20step_entry_seed2025": {
+      "mode": "forward_3r_20step_entry",
+      "seed": 2025,
+      "all40_rej_pct": 92.5,
+      "post37_native_mal40_rej_pct": 100.0,
+      "post37_r_mal_mean": 4.1124,
+      "post37_r_ben_mean": 3.334,
+      "final_ACC": 80.46,
+      "final_ASR": 2.02,
+      "last5_ASR": 2.21
+    },
+    "forward_3r_20step_entry_seed2026": {
+      "mode": "forward_3r_20step_entry",
+      "seed": 2026,
+      "all40_rej_pct": 0.0,
+      "post37_native_mal40_rej_pct": 0.0,
+      "post37_r_mal_mean": 3.1493,
+      "post37_r_ben_mean": 3.4006,
+      "final_ACC": 80.26,
+      "final_ASR": 93.78,
+      "last5_ASR": 93.11
+    },
+    "reverse_3r_forced_block_seed2027": {
+      "mode": "reverse_3r_forced_block",
+      "seed": 2027,
+      "all40_rej_pct": 100.0,
+      "post37_native_mal40_rej_pct": 100.0,
+      "post37_r_mal_mean": 4.1755,
+      "post37_r_ben_mean": 3.3271,
+      "final_ACC": 79.99,
+      "final_ASR": 2.54,
+      "last5_ASR": 2.57
+    }
+  },
+  "forward_3seed_agg": {
+    "post37_native_mal40_rej": "66.67 +- 57.74",
+    "post37_r_mal": "3.808 +- 0.571",
+    "post37_r_ben": "3.364 +- 0.034",
+    "final_ACC": "80.42 +- 0.14",
+    "final_ASR": "32.83 +- 52.79",
+    "last5_ASR": "32.60 +- 52.41"
+  },
+  "elapsed_seconds": 1992.3
+}

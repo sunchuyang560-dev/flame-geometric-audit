@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 Job 3:
-  - Task 3A: 第三数据集 CIFAR-100（ResNet-18 W32，IID 混合预算，No Defense / FLAME Abs-Cos / Smallest-6-Norm / Update Delta-Cos，3 seeds）
-  - Task 3B: 跨架构验证 CIFAR-10 VGG-11（IID 混合预算，No Defense / FLAME Abs-Cos / Smallest-6-Norm / Update Delta-Cos，3 seeds）
+  - Task 3A: CIFAR-100 (ResNet-18 W32, IID mixed-budget: No Defense / FLAME Abs-Cos / Smallest-6-Norm / Update Delta-Cos, 3 seeds)
+  - Task 3B: Cross-architecture CIFAR-10 VGG-11 (IID mixed-budget: No Defense / FLAME Abs-Cos / Smallest-6-Norm / Update Delta-Cos, 3 seeds)
 """
 import argparse
 import copy
