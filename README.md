@@ -24,7 +24,10 @@ This repository provides self-contained, single-GPU reproduction scripts and com
    - Across 6 seeds (`{2024..2029}`, $\sigma_n{=}0.001$), budget-matched `Mal-40` splits into 5 high-reject seeds (`92.5%–100.0%` 40-round rej., `1.77%–2.78%` ASR) and 1 low-reject seed (`seed2027`: `5.0%` rej., `93.41%` ASR).
    - **Forward 6-round break-in** (`seeds 2024–2026`): 6 rounds of 20-step entry flip matched-window ($R{=}27\text{--}60$) native 40-step rejection from **`100.0%` to `6.86% ± 9.46%`** and final ASR from **`2.21%` to `94.39% ± 0.88%`**.
    - **Reverse 3-round lock-out** (`seed2027`): blocking `Mal-40` for 3 rounds flips matched-window ($R{=}24\text{--}60$) rejection from **`2.7%` to `100.0%`** and final ASR from **`93.41%` to `2.54%`**.
-4. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`–`job5`, `unified_20261201/`):**
+   - **Symmetric 6-round hysteresis (`job9_hysteresis_6r_symmetric.py`, `results/tdsc_symmetric_20261202/`):** Uniform 6-round lock-out holds all `6/6` seeds at `100.0%` post-window rejection (`2.0%–2.6%` ASR, flipping `seed2027` from `93.4%` to `2.6%`), while 6-round low-budget entry flips all `5/5` natively locked-out seeds to `4.1%` rejection and `94.2%` ASR.
+4. **Four-Point Audit Protocol on Modern Defenses (`tdsc_audit/protocol_3seed_20261201/`, `results/protocol_3seed_20261201/`):**
+   - Full 3-seed (`2024–2026`) four-point audit of **FLAME**, **FreqFed** (NDSS '24), **AlignIns** (CVPR '25), and **Multi-Metrics** (ICCV '23) covering clean utility/fairness, low-budget & entry-window attacks, $2\times 2$ radius interventions, fixed-step quantity imbalance, and fixed-trajectory radius sweeps ($\rho = 0.6 \to 1.5$), summarized in `results/protocol_3seed_20261201/full_summary_protocol_3seed_20261201.json` (Paper Table VI).
+5. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`–`job5`, `unified_20261201/`):**
    - **Unified Paper Alg. 1 ($\sigma_n{=}0.001$) Suite (`tdsc_audit/unified_20261201/`):** Re-runs all Table I–V and Supplemental Table IV benchmarks under the unified paper-scale configuration ($\sigma_n{=}0.001$, seeds `{2024, 2025, 2026}`), including full 80-round closed-loop `Paper (min_samples=6)` (`0.8%` rej., `97.84%` ASR) and converged `Mal-10 + Update Delta-Cos` (`87.5%` rej., `6.55%` ASR).
    - **Fixed-Trajectory Continuous Sweeps:** Across 45 real rounds ($\rho = r / r_{(6)} \in [0.60, 1.50]$, $\sigma_n{=}0.001$), both `Mal-120` and `Ben-120` exhibit `0.0%` rejection for $\rho \le 0.95$ and `100.0%` for $\rho \ge 1.10$; at $\rho = 1.00$, `Mal-120` is rejected far less often than `Ben-120` (`6.7%` vs. `82.2%`).
    - **Natural Heterogeneity ($E{=}5$, Dirichlet $\alpha_D{=}0.5$, zero artificial step slots):** Top-quartile large-data honest clients suffer `76.68% ± 6.43%` rejection vs. `18.24% ± 5.99%` for bottom-quartile peers (`4.20x`). In **inline equal-norm replay** on the exact same per-round uploads of the closed-loop FLAME trajectory, the group rejection gap drops by **87%** (`58.44 pp → 7.73 pp`).
@@ -52,6 +55,8 @@ This repository provides self-contained, single-GPU reproduction scripts and com
 │   ├── job6_hysteresis_and_baselines.py    # 6-seed Mal-40 bimodality + n=20 Delta-Cos + FedAvg baselines
 │   ├── job7_hysteresis_switch_3r.py        # Same-seed 3-round bidirectional hysteresis switch
 │   ├── job8_hysteresis_switch_6r.py        # Same-seed 6-round forward break-in hysteresis switch
+│   ├── job9_hysteresis_6r_symmetric.py     # All-6-seed symmetric 6-round hysteresis (forward & reverse)
+│   ├── protocol_3seed_20261201/            # 3-seed four-point audit protocol (FLAME, FreqFed, AlignIns, Multi-Metrics)
 │   └── unified_20261201/                   # Unified Paper Alg. 1 (sigma_n=0.001) suite & Fig. 2 generator
 ├── requirements.txt                        # Python dependencies
 └── results/
@@ -61,7 +66,9 @@ This repository provides self-contained, single-GPU reproduction scripts and com
     ├── table3_sota_3seed_summary.json
     ├── tdsc_audit_20261129/                # Summaries & per-round JSONL traces for jobs 1-3
     ├── tdsc_audit_20261130/                # Summaries & per-round JSONL traces for jobs 4-8
-    └── tdsc_unified_20261201/              # Unified sigma_n=0.001 summaries & SHA-256 manifest
+    ├── tdsc_unified_20261201/              # Unified sigma_n=0.001 summaries & SHA-256 manifest
+    ├── tdsc_symmetric_20261202/            # All-6-seed symmetric 6-round hysteresis summaries & JSONL traces
+    └── protocol_3seed_20261201/            # 3-seed four-point audit summary (Paper Table VI)
 ```
 
 ---
