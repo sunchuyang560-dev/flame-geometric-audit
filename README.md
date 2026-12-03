@@ -25,6 +25,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
    - **Forward 6-round break-in** (`seeds 2024–2026`): 6 rounds of 20-step entry flip matched-window ($R{=}27\text{--}60$) native 40-step rejection from **`100.0%` to `6.86% ± 9.46%`** and final ASR from **`2.21%` to `94.39% ± 0.88%`**.
    - **Reverse 3-round lock-out** (`seed2027`): blocking `Mal-40` for 3 rounds flips matched-window ($R{=}24\text{--}60$) rejection from **`2.7%` to `100.0%`** and final ASR from **`93.41%` to `2.54%`**.
    - **Symmetric 6-round hysteresis (`job9_hysteresis_6r_symmetric.py`, `results/tdsc_symmetric_20261202/`):** Uniform 6-round lock-out holds all `6/6` seeds at `100.0%` post-window rejection (`2.0%–2.6%` ASR, flipping `seed2027` from `93.4%` to `2.6%`), while 6-round low-budget entry flips all `5/5` natively locked-out seeds to `4.1%` rejection and `94.2%` ASR.
+   - **Pretraining phase transition & $W{=}30$ forced-entry dose-response (`job10_pretrain_phase_and_forced_entry.py`, `results/tdsc_phase_entry_20261203/`):** Under identical 40-step budgets across 6 seeds (`2024–2029`), extending clean warmup $W$ from `10` to `20` and `30` pushes initial $r_{\mathrm{mal40}}/\bar{r}_{\mathrm{ben40}}$ across `1` (`0.93 → 1.03 → 1.16`), shifting high-ASR outcomes from `6/6` (`W=10`) to `1/6` (`W=20`) and `0/6` (`W=30`, `100%` rejection). Forcing $K \in \{2,4,6,8,10\}$ initial 40-step admissions on locked-out `W=30` before restoring native FLAME flips `0/6, 0/6, 3/6, 5/6, 6/6` seeds (`92.2%–94.7%` ASR at `K=10`; at `K=8`, handoff ASR is only `31.8%` with `r=0.97<1` across the 5 flipped seeds, `30.4% / 0.98` 6-seed mean), reproducing Paper Fig. 3 and Supplemental Table V.
 4. **Four-Point Audit Protocol on Modern Defenses (`tdsc_audit/protocol_3seed_20261201/`, `results/protocol_3seed_20261201/`):**
    - Full 3-seed (`2024–2026`) four-point audit of **FLAME**, **FreqFed** (NDSS '24), **AlignIns** (CVPR '25), and **Multi-Metrics** (ICCV '23) covering clean utility/fairness, low-budget & entry-window attacks, $2\times 2$ radius interventions, fixed-step quantity imbalance, and fixed-trajectory radius sweeps ($\rho = 0.6 \to 1.5$), summarized in `results/protocol_3seed_20261201/full_summary_protocol_3seed_20261201.json` (Paper Table VI).
 5. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`–`job5`, `unified_20261201/`):**
@@ -56,6 +57,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
 │   ├── job7_hysteresis_switch_3r.py        # Same-seed 3-round bidirectional hysteresis switch
 │   ├── job8_hysteresis_switch_6r.py        # Same-seed 6-round forward break-in hysteresis switch
 │   ├── job9_hysteresis_6r_symmetric.py     # All-6-seed symmetric 6-round hysteresis (forward & reverse)
+│   ├── job10_pretrain_phase_and_forced_entry.py # Equal-budget W=10/20/30 phase transition & W=30 K-round forced entry (Fig. 3)
 │   ├── protocol_3seed_20261201/            # 3-seed four-point audit protocol (FLAME, FreqFed, AlignIns, Multi-Metrics)
 │   └── unified_20261201/                   # Unified Paper Alg. 1 (sigma_n=0.001) suite & Fig. 2 generator
 ├── requirements.txt                        # Python dependencies
@@ -68,6 +70,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
     ├── tdsc_audit_20261130/                # Summaries & per-round JSONL traces for jobs 4-8
     ├── tdsc_unified_20261201/              # Unified sigma_n=0.001 summaries & SHA-256 manifest
     ├── tdsc_symmetric_20261202/            # All-6-seed symmetric 6-round hysteresis summaries & JSONL traces
+    ├── tdsc_phase_entry_20261203/          # Equal-budget W=10/30 & W=30 K={2,4,6,8,10} summaries & JSONL traces (Fig. 3)
     └── protocol_3seed_20261201/            # 3-seed four-point audit summary (Paper Table VI)
 ```
 
@@ -118,6 +121,11 @@ python tdsc_audit/job5_causal_replay_and_equal_norm.py --data-root ./data --out-
 python tdsc_audit/job6_hysteresis_and_baselines.py --data-root ./data --out-dir ./outputs
 python tdsc_audit/job7_hysteresis_switch_3r.py --data-root ./data --out-dir ./outputs
 python tdsc_audit/job8_hysteresis_switch_6r.py --data-root ./data --out-dir ./outputs
+
+# 4. Equal-budget pretraining phase transition (W=10, 30) & W=30 K-round forced-entry dose-response (Fig. 3)
+python tdsc_audit/job10_pretrain_phase_and_forced_entry.py --worker-tag w10_native --warmup 10 --mode native --seeds 2024 2025 2026 2027 2028 2029
+python tdsc_audit/job10_pretrain_phase_and_forced_entry.py --worker-tag w30_native --warmup 30 --mode native --seeds 2024 2025 2026 2027 2028 2029
+python tdsc_audit/job10_pretrain_phase_and_forced_entry.py --worker-tag w30_entry_k8 --warmup 30 --mode forced_entry --entry-rounds 8 --seeds 2024 2025 2026 2027 2028 2029
 ```
 
 All scripts report metrics as **mean ± sample standard deviation (`ddof=1`)** and log per-round update norms and cluster selections to JSONL files for independent verification.
