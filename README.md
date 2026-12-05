@@ -1,8 +1,6 @@
-# Is FLAME Detecting Backdoors or Update Radii?
+# Illusion of Directional Defense: How FLAME Collapses into a Biased Update-Radius Filter
 
-**A Geometric and Empirical Audit of Absolute-Weight Cosine Clustering**
-
-Official reproduction code, per-round JSONL traces, and multi-seed experimental summaries for our audit of **FLAME** (USENIX Security '22).
+Official reproduction code, per-round JSONL traces, multi-seed experimental summaries, and interactive geometry lab for our geometric and empirical audit of **FLAME** (USENIX Security '22).
 
 *Chuyang Sun (Zhejiang University of Technology)*
 
@@ -14,9 +12,10 @@ Official reproduction code, per-round JSONL traces, and multi-seed experimental 
 
 This repository provides self-contained, single-GPU reproduction scripts and complete multi-seed JSON/JSONL logs covering:
 
-1. **Geometric Mechanism (Lemma 1 & Proposition 1):**
-   - Near a shared global anchor $w$ ($\epsilon = \max_i \|\Delta_i\|_2 / \|w\|_2 \ll 1$), absolute-weight cosine collapses to squared tangent-space separation $d_{\cos}(w_i, w_j) = \|\Delta_i^\perp - \Delta_j^\perp\|_2^2 / (2\|w\|_2^2) + \mathcal{O}(\epsilon^3)$ (unprojected $R^2 = 0.9988$ on CIFAR-10).
-   - Under orthogonality and FLAME's HDBSCAN configuration (`min_cluster_size = m = floor(n/2)+1`, `min_samples = 1`, `allow_single_cluster = True`), the accepted set is **exactly** the $m$ smallest-radius updates, leaving at least $m-1$ admitted updates unclipped by Stage 2 median clipping.
+1. **Geometric Mechanism (Lemma 1, Eq. 2 & Proposition 1):**
+   - Near a shared global anchor $w$ ($W = \|w\|_2$, $\epsilon = \max_i \|\Delta_i\|_2 / W \ll 1$), absolute-weight cosine collapses to squared tangent-space separation $d_{\cos}(w_i, w_j) = \|\Delta_i^\perp - \Delta_j^\perp\|_2^2 / (2W^2) + \mathcal{O}(\epsilon^3)$ (unprojected Taylor fit $R^2 = 0.9997$ on CIFAR-10).
+   - Under high-dimensional pairwise near-orthogonality and negligible radial alignment ($|\cos(w, \Delta_i)|$ shrinks from `0.066` at $R{=}20$ to `0.027` at $R{=}100$), Stage 1 distance collapses into $d_{\cos}(w_i, w_j) \approx (r_i^2 + r_j^2) / (2W^2)$.
+   - Under exact orthogonality and FLAME's HDBSCAN configuration (`min_cluster_size = m = floor(n/2)+1`, `min_samples = 1`, `allow_single_cluster = True`), the accepted set is **exactly** the $m$ smallest-radius updates, leaving at least $m-1$ admitted updates unclipped by Stage 2 median clipping.
 2. **Early & Converged Training Regimes (`job4_converged_and_regime.py`):**
    - On 100-round converged CIFAR-10 checkpoints (`86.9%` ACC, $\sigma_n{=}0.001$), $\epsilon$ shrinks to `0.030` and mean pairwise update cosine drops to `0.010` (3/3 star MST).
    - High-budget attackers (`Mal-20`, `Mal-40`) exceed the benign shell on $R{=}101$ (`1.55x`, `2.14x`) and suffer `100.0%` rejection (`1.69%`, `1.56%` ASR), whereas low-budget attackers (`Mal-5`, `Mal-10`) on the exact same checkpoint sit inside the shell (`0.264x`, `0.414x`), receiving `0.0%` rejection and `86.37%` / `93.96%` ASR.
@@ -132,13 +131,22 @@ All scripts report metrics as **mean ± sample standard deviation (`ddof=1`)** a
 
 ---
 
+## Interactive 3D & 2.8M-Dim Geometry Lab
+
+Open [`docs/flame_geometry_lab.html`](docs/flame_geometry_lab.html) locally in any modern browser (fully offline, zero external dependencies) to explore:
+- Interactive 3D tangent-space collapse (Lemma 1) and exact vs. tangent chord comparison;
+- Real **2,797,610-dimensional CIFAR-10 ResNet-18** single-round snapshots (lossless 11D Gram isometric embedding, error $<10^{-14}$) demonstrating near-orthogonality, exact star-MST formation, and HDBSCAN root-cluster pruning;
+- Live direction-preserving radius sliders reproducing Table II radius-matching reversals in real time.
+
+---
+
 ## Citation
 
 If you find this geometric audit or evaluation protocol useful, please cite:
 
 ```bibtex
 @article{sun2026flameaudit,
-  title={Is FLAME Detecting Backdoors or Update Radii? A Geometric and Empirical Audit of Absolute-Weight Cosine Clustering},
+  title={Illusion of Directional Defense: How FLAME Collapses into a Biased Update-Radius Filter},
   author={Sun, Chuyang},
   journal={arXiv preprint},
   year={2026}
