@@ -1,4 +1,4 @@
-# A False Sense of Security: How FLAME Collapses into a Biased Update-Radius Filter
+# A False Sense of Security: How FLAME Collapses into a Biased Update-Norm Filter
 
 Official reproduction code, per-round JSONL traces, multi-seed experimental summaries, and interactive geometry lab for our geometric and empirical audit of **FLAME** (USENIX Security '22).
 
@@ -146,7 +146,7 @@ If you find this geometric audit or evaluation protocol useful, please cite:
 
 ```bibtex
 @article{sun2026flameaudit,
-  title={A False Sense of Security: How FLAME Collapses into a Biased Update-Radius Filter},
+  title={A False Sense of Security: How FLAME Collapses into a Biased Update-Norm Filter},
   author={Sun, Chuyang},
   journal={arXiv preprint},
   year={2026}
