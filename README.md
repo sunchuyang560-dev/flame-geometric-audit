@@ -2,7 +2,7 @@
 
 Official reproduction code, per-round JSONL traces, multi-seed experimental summaries, and interactive geometry lab for our geometric and empirical audit of **FLAME** (USENIX Security '22).
 
-*Chuyang Sun (Zhejiang University of Technology)*
+*Chuyang Sun, Zhicheng Xu, Sirui Chen, and Hongbing Cheng (Zhejiang University of Technology)*
 
 ---
 
@@ -15,7 +15,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
 1. **Geometric Mechanism (Lemma 1, Eq. 2 & Proposition 1):**
    - Near a shared global anchor $w$ ($W = \|w\|_2$, $\epsilon = \max_i \|\Delta_i\|_2 / W \ll 1$), absolute-weight cosine collapses to squared tangent-space separation $d_{\cos}(w_i, w_j) = \|\Delta_i^\perp - \Delta_j^\perp\|_2^2 / (2W^2) + \mathcal{O}(\epsilon^3)$ (unprojected Taylor fit $R^2 = 0.9997$ on CIFAR-10).
    - Under high-dimensional pairwise near-orthogonality and negligible radial alignment ($|\cos(w, \Delta_i)|$ shrinks from `0.066` at $R{=}20$ to `0.027` at $R{=}100$), Stage 1 distance collapses into $d_{\cos}(w_i, w_j) \approx (r_i^2 + r_j^2) / (2W^2)$.
-   - Under exact orthogonality and FLAME's HDBSCAN configuration (`min_cluster_size = m = floor(n/2)+1`, `min_samples = 1`, `allow_single_cluster = True`), the accepted set is **exactly** the $m$ smallest-radius updates, leaving at least $m-1$ admitted updates unclipped by Stage 2 median clipping.
+   - Under exact orthogonality and FLAME's HDBSCAN configuration (`min_cluster_size = m = floor(n/2)+1`, `min_samples = 1`, `allow_single_cluster = True`), the accepted set is **exactly** the $m$ smallest-norm updates, leaving at least $m-1$ admitted updates unclipped by Stage 2 median clipping.
 2. **Early & Converged Training Regimes (`job4_converged_and_regime.py`):**
    - On 100-round converged CIFAR-10 checkpoints (`86.9%` ACC, $\sigma_n{=}0.001$), $\epsilon$ shrinks to `0.030` and mean pairwise update cosine drops to `0.010` (3/3 star MST).
    - High-budget attackers (`Mal-20`, `Mal-40`) exceed the benign shell on $R{=}101$ (`1.55x`, `2.14x`) and suffer `100.0%` rejection (`1.69%`, `1.56%` ASR), whereas low-budget attackers (`Mal-5`, `Mal-10`) on the exact same checkpoint sit inside the shell (`0.264x`, `0.414x`), receiving `0.0%` rejection and `86.37%` / `93.96%` ASR.
@@ -26,7 +26,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
    - **Symmetric 6-round hysteresis (`job9_hysteresis_6r_symmetric.py`, `results/tdsc_symmetric_20261202/`):** Uniform 6-round lock-out holds all `6/6` seeds at `100.0%` post-window rejection (`2.0%–2.6%` ASR, flipping `seed2027` from `93.4%` to `2.6%`), while 6-round low-budget entry flips all `5/5` natively locked-out seeds to `4.1%` rejection and `94.2%` ASR.
    - **Pretraining phase transition & $W{=}30$ forced-entry dose-response (`job10_pretrain_phase_and_forced_entry.py`, `results/tdsc_phase_entry_20261203/`):** Under identical 40-step budgets across 6 seeds (`2024–2029`), extending clean warmup $W$ from `10` to `20` and `30` pushes initial $r_{\mathrm{mal40}}/\bar{r}_{\mathrm{ben40}}$ across `1` (`0.93 → 1.03 → 1.16`), shifting high-ASR outcomes from `6/6` (`W=10`) to `1/6` (`W=20`) and `0/6` (`W=30`, `100%` rejection). Forcing $K \in \{2,4,6,8,10\}$ initial 40-step admissions on locked-out `W=30` before restoring native FLAME flips `0/6, 0/6, 3/6, 5/6, 6/6` seeds (`92.2%–94.7%` ASR at `K=10`; at `K=8`, handoff ASR is only `31.8%` with `r=0.97<1` across the 5 flipped seeds, `30.4% / 0.98` 6-seed mean), reproducing Paper Fig. 3 and Supplemental Table V.
 4. **Four-Point Audit Protocol on Modern Defenses (`tdsc_audit/protocol_3seed_20261201/`, `results/protocol_3seed_20261201/`):**
-   - Full 3-seed (`2024–2026`) four-point audit of **FLAME**, **FreqFed** (NDSS '24), **AlignIns** (CVPR '25), and **Multi-Metrics** (ICCV '23) covering clean utility/fairness, low-budget & entry-window attacks, $2\times 2$ radius interventions, fixed-step quantity imbalance, and fixed-trajectory radius sweeps ($\rho = 0.6 \to 1.5$), summarized in `results/protocol_3seed_20261201/full_summary_protocol_3seed_20261201.json` (Paper Table VI).
+   - Full 3-seed (`2024–2026`) four-point audit of **FLAME**, **FreqFed** (NDSS '24), **AlignIns** (CVPR '25), and **Multi-Metrics** (ICCV '23) covering clean utility/fairness, low-budget & entry-window attacks, $2\times 2$ norm interventions, fixed-step quantity imbalance, and fixed-trajectory norm sweeps ($\rho = 0.6 \to 1.5$), summarized in `results/protocol_3seed_20261201/full_summary_protocol_3seed_20261201.json` (Paper Table VI).
 5. **Causal Interventions & Natural Data-Volume Heterogeneity (`job1`–`job5`, `unified_20261201/`):**
    - **Unified Paper Alg. 1 ($\sigma_n{=}0.001$) Suite (`tdsc_audit/unified_20261201/`):** Re-runs all Table I–V and Supplemental Table IV benchmarks under the unified paper-scale configuration ($\sigma_n{=}0.001$, seeds `{2024, 2025, 2026}`), including full 80-round closed-loop `Paper (min_samples=6)` (`0.8%` rej., `97.84%` ASR) and converged `Mal-10 + Update Delta-Cos` (`87.5%` rej., `6.55%` ASR).
    - **Fixed-Trajectory Continuous Sweeps:** Across 45 real rounds ($\rho = r / r_{(6)} \in [0.60, 1.50]$, $\sigma_n{=}0.001$), both `Mal-120` and `Ben-120` exhibit `0.0%` rejection for $\rho \le 0.95$ and `100.0%` for $\rho \ge 1.10$; at $\rho = 1.00$, `Mal-120` is rejected far less often than `Ben-120` (`6.7%` vs. `82.2%`).
@@ -41,7 +41,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
 ```text
 .
 ├── run_flame_audit_suite.py                # Early CIFAR-10 & Fashion-MNIST mixed-budget audit (AbsCos vs. DeltaCos)
-├── run_fmnist_lowstep5.py                  # Fashion-MNIST low=5 radius-reversal audit
+├── run_fmnist_lowstep5.py                  # Fashion-MNIST low=5 norm-reversal audit
 ├── run_all_benign_3seed.py                 # Zero-attacker all-benign 3-seed control
 ├── run_table3_sota_3seed.py                # Preliminary comparison: Multi-Metrics, FreqFed, AlignIns
 ├── make_figures.py                         # Reproduces figures from results/*.json
@@ -51,7 +51,7 @@ This repository provides self-contained, single-GPU reproduction scripts and com
 │   ├── job2_natural_dba_n20.py             # Natural heterogeneity (E=5) + DBA + n=20 (4-6 malicious)
 │   ├── job3_c100_vgg11.py                  # CIFAR-100 (ResNet-18 W32) + CIFAR-10 (VGG-11)
 │   ├── job4_converged_and_regime.py        # 100-round converged CIFAR-10 snapshots + Mal-{5,10,20,40} sweep
-│   ├── job5_causal_replay_and_equal_norm.py# Continuous radius sweep + equal-norm replay + sklearn HDBSCAN check
+│   ├── job5_causal_replay_and_equal_norm.py# Continuous norm sweep + equal-norm replay + sklearn HDBSCAN check
 │   ├── job6_hysteresis_and_baselines.py    # 6-seed Mal-40 bimodality + n=20 Delta-Cos + FedAvg baselines
 │   ├── job7_hysteresis_switch_3r.py        # Same-seed 3-round bidirectional hysteresis switch
 │   ├── job8_hysteresis_switch_6r.py        # Same-seed 6-round forward break-in hysteresis switch
@@ -136,7 +136,7 @@ All scripts report metrics as **mean ± sample standard deviation (`ddof=1`)** a
 Open [`docs/flame_geometry_lab.html`](docs/flame_geometry_lab.html) locally in any modern browser (fully offline, zero external dependencies) to explore:
 - Interactive 3D tangent-space collapse (Lemma 1) and exact vs. tangent chord comparison;
 - Real **2,797,610-dimensional CIFAR-10 ResNet-18** single-round snapshots (lossless 11D Gram isometric embedding, error $<10^{-14}$) demonstrating near-orthogonality, exact star-MST formation, and HDBSCAN root-cluster pruning;
-- Live direction-preserving radius sliders reproducing Table II radius-matching reversals in real time.
+- Live direction-preserving norm sliders reproducing Table II norm-matching reversals in real time.
 
 ---
 
@@ -147,7 +147,7 @@ If you find this geometric audit or evaluation protocol useful, please cite:
 ```bibtex
 @article{sun2026flameaudit,
   title={A False Sense of Security: How FLAME Collapses into a Biased Update-Norm Filter},
-  author={Sun, Chuyang},
+  author={Sun, Chuyang and Xu, Zhicheng and Chen, Sirui and Cheng, Hongbing},
   journal={arXiv preprint},
   year={2026}
 }
