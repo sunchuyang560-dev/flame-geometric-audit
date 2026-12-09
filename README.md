@@ -1,6 +1,8 @@
 # A False Sense of Security: How FLAME Collapses into a Biased Update-Norm Filter
 
-Official reproduction code, per-round JSONL traces, multi-seed experimental summaries, and interactive geometry lab for our geometric and empirical audit of **FLAME** (USENIX Security '22).
+[![arXiv](https://img.shields.io/badge/arXiv-2612.12487-b31b1b.svg)](https://arxiv.org/abs/2612.12487)
+
+Official reproduction code, per-round JSONL traces, multi-seed experimental summaries, and interactive geometry lab for our paper **[A False Sense of Security: How FLAME Collapses into a Biased Update-Norm Filter](https://arxiv.org/abs/2612.12487)** (a geometric and empirical audit of **FLAME**, USENIX Security '22).
 
 *Chuyang Sun, Zhicheng Xu, Sirui Chen, and Hongbing Cheng (Zhejiang University of Technology)*
 
@@ -148,7 +150,8 @@ If you find this geometric audit or evaluation protocol useful, please cite:
 @article{sun2026flameaudit,
   title={A False Sense of Security: How FLAME Collapses into a Biased Update-Norm Filter},
   author={Sun, Chuyang and Xu, Zhicheng and Chen, Sirui and Cheng, Hongbing},
-  journal={arXiv preprint},
-  year={2026}
+  journal={arXiv preprint arXiv:2612.12487},
+  year={2026},
+  url={https://arxiv.org/abs/2612.12487}
 }
 ```
